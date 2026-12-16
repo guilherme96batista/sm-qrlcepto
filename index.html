@@ -4,7 +4,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="claude:search" content="Interactive 3D animation of a 3D-printed shifter and handbrake mount for a sim-racing chair. It plays the assembly step by step, then shows the reach plate sliding and the body tilting for each seat position. Orbit and zoom the model, scrub the timeline or jump to a step. An exploded-view assembly guide.">
 <style>
-html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:#1c2128;background:radial-gradient(120% 90% at 50% 25%,#f4f6f9 0%,#dfe4ea 55%,#c6cdd6 100%)}
+body{position:fixed;inset:0}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:#1c2128;background:radial-gradient(120% 90% at 50% 25%,#f4f6f9 0%,#dfe4ea 55%,#c6cdd6 100%)}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .hud{position:fixed;left:24px;top:20px;max-width:360px;pointer-events:none}
 .hud h1{font-size:15px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 2px;color:#59626e;font-weight:600}
@@ -76,8 +77,11 @@ S.add(sun, new THREE.HemisphereLight(0xffffff, 0xb8c0cc, 0.5));
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.ShadowMaterial({opacity: 0.16}));
 ground.rotation.x = -Math.PI / 2; ground.position.y = -150; ground.receiveShadow = true; S.add(ground);
 const BASE = cam.position.clone().sub(ctl.target).length();
+let lastW = 0;
 function resize() {
   R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight;
+  if (innerWidth === lastW) { cam.updateProjectionMatrix(); return; }   // iOS toolbar show/hide only changes the height: keep the user's zoom
+  lastW = innerWidth;
   // narrow / portrait screens: back the camera off so the whole mount fits the width
   const k = cam.aspect < 1.2 ? Math.pow(1.2 / cam.aspect, 0.85) * (cam.aspect < 1 ? 1.15 : 1) : 1;
   ctl.target.y = cam.aspect < 1 ? 25 : -5;   // portrait: sit the model lower, under the title
@@ -85,6 +89,11 @@ function resize() {
   cam.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
+// iOS Safari: keep one-finger drags and pinches for the 3D view (else the page scrolls / zooms and the controls get pointercancel)
+const ownScroll = e => e.target.closest && e.target.closest('.steps, .bar');
+document.addEventListener('touchmove', e => { if (!ownScroll(e) || e.touches.length > 1) e.preventDefault(); }, {passive: false});
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), {passive: false});
+document.addEventListener('dblclick', e => e.preventDefault(), {passive: false});
 
 // ---------- G frame (x fore-aft, y lateral, z up) ----------
 const G = new THREE.Group(); G.rotation.x = -Math.PI / 2; S.add(G);
