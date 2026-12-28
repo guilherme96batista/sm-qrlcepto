@@ -58,8 +58,8 @@ const D = {"stl": {"root": "zw4AAModAACJwZFCAAAAAOkmLMK4npFCAAAAgDVeLMKJwZFCmpkZ
 const S = [
  {t: 'Inserts in the body', iso: ['body'], dir: [.35, 1, .3], hw: [[4, 'ins']], do: ['Heat-set the 4 inserts into the face that meets the root.', 'Leave them flush or slightly below the surface.'], w: 'If they stick out, the body and root will not close.', tool: 'Soldering iron with an M6 tip'},
  {t: 'Insert in the root', iso: ['root'], dir: [-.3, -1, .25], hw: [[1, 'ins']], do: ['Heat-set 1 insert into the blind hole below the 6 small holes.', 'The other 8 mm hole, near the corner, is for the M8 bolt. It takes no insert.'], tool: 'Soldering iron with an M6 tip'},
- {t: 'Nyloc nut in the root', iso: ['root'], dir: [.45, -1, -.9], hw: [[1, 'ny']], do: ['Turn the root over and slide the M8 nut into the slot underneath.', 'Check that the nut lines up with the bolt hole.']},
- {t: 'Join body and root', dir: [.55, -1, -.55], hw: [[1, 'm8']], do: ['Set the body against the root.', 'Push the M8 and washer in from the outside until it catches the nyloc nut.', 'Do not tighten yet.'], tool: '6 mm hex key'},
+ {t: 'M8 nut in the root', iso: ['root'], dir: [.45, -1, -.9], hw: [[1, 'ny']], do: ['Turn the root over and slide the M8 nut into the slot underneath.', 'Check that the nut lines up with the bolt hole.']},
+ {t: 'Join body and root', dir: [.55, -1, -.55], hw: [[1, 'm8']], do: ['Set the body against the root.', 'Put a drop of threadlocker on the tip of the M8. Keep it off the plastic.', 'Push the M8 in from the outside, without a washer, until it catches the nut.', 'Do not tighten yet.'], tool: '6 mm hex key'},
  {t: 'Slot bolt', dir: [.1, -1, -.6], hw: [[1, 'm6w']], do: ['Push it in from the outside, through the curved slot, into the insert in the root.', 'Leave it loose.'], tool: '5 mm hex key'},
  {t: 'Lock the tilt', dir: [-.15, 1, .4], hw: [[1, 'm6']], opt: 'seat', do: ['Pick the hole with the same number as your seat position.', 'Push the bolt in from the seat side and thread it into the insert in the body.', 'Now tighten all three: this one, the slot bolt and the M8.'], w: 'Use one bolt only, in one of the 6 holes.', tool: '5 and 6 mm hex keys'},
  {t: 'Nuts in the plate', iso: ['plate'], dir: [.25, -.7, 1], hw: [[10, 'n6']], do: ['Press one nut into each hex pocket, from the top of the plate, until it clicks under the 3 small ribs.', 'They stay there, even when you change the reach.']},
@@ -83,7 +83,7 @@ const sun = new THREE.DirectionalLight(0xffffff, 1.5); cam.add(sun); sun.positio
 // Pasted in by assembly_guide.py; needs THREE, D (data), W (scene) and V (vector helper).
 // ---------- hardware kinds: colour + name shown in the list ----------
 const K = {
-  ins: ['#b06f00', 'M6 × 12.7 heat-set insert'], m8: ['#1c5fb8', 'M8 × 35 + washer'], eye: ['#1c5fb8', 'M8 × 30'], ny: ['#0b7d5a', 'M8 nyloc nut'],
+  ins: ['#b06f00', 'M6 × 12.7 heat-set insert'], m8: ['#1c5fb8', 'M8 × 30, no washer'], eye: ['#1c5fb8', 'M8 × 30'], ny: ['#0b7d5a', 'M8 nut'],
   m6w: ['#c22626', 'M6 × 30 + washer'], m6: ['#c22626', 'M6 × 30, no washer'], n6: ['#0b7d5a', 'M6 nut'], n6w: ['#0b7d5a', 'washer + M6 nut'],
   m5: ['#6a34a8', 'M5 × 30'], n5: ['#0b7d5a', 'M5 nut'], m640: ['#a0207a', 'M6 × 40 + washer'], csk: ['#d1480a', 'M6 × 40 countersunk'],
   m635: ['#1c5fb8', 'M6 × 35 + washer'], hb: ['#c22626', 'M6 handbrake bolt'], hgp: ['#c22626', 'M6 + washer, length to suit the HGP threads']};
@@ -126,9 +126,9 @@ if (D.stl.plate_hgp) add(part('plate_hgp'), P, 7, 'plate', [0, 0, 0]).dev = 'hgp
 // 1-3
 for (const [x, z] of [[59, -30], [85, -30], [72, -32], [61, -43]]) add(insert([x, -25, z], out), T, 1, 'body', [0, 48, 0], 0, 1, 'ins');
 add(insert([58, -25, -66], inn), G, 2, 'root', [0, -48, 0], 0, 1, 'ins');
-add(nut('ny', [94, -12, -69], inn, 13, 8, 8), G, 3, 'root', [0, 0, -50], 0, 1, 'ny');
+add(nut('ny', [94, -12.85, -69], inn, 13, 6.8, 8), G, 3, 'root', [0, 0, -50], 0, 1, 'ny');
 // 4-6
-add(bolt('m8', [94, -41.6, -69], inn, 35, {d: 8, hd: 13, hh: 8, w: 8}), T, 4, 'body', [0, -62, 0], .5, 1, 'm8');
+add(bolt('m8', [94, -40, -69], inn, 30, {d: 8, hd: 13, hh: 8}), T, 4, 'body', [0, -62, 0], .5, 1, 'm8');
 add(bolt('m6w', [58, -41.6, -66], inn, 30, {w: 6}), G, 5, 'root', [0, -60, 0], 0, 1, 'm6w');
 const lock = add(bolt('m6', [0, -7, 0], out, 30), G, 6, 'root', [0, 62, 0], 0, 1, 'm6');
 // 7-9
